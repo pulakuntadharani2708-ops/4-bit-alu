@@ -1,0 +1,78 @@
+module alu_4bit (
+    input  [3:0] A,
+    input  [3:0] B,
+    input  [2:0] opcode,
+    output reg [3:0] result,
+    output reg       carry,
+    output           zero
+);
+
+    reg [4:0] temp;
+
+    always @(*) begin
+
+        // Default values
+        result = 4'b0000;
+        carry  = 1'b0;
+        temp   = 5'b00000;
+
+        case (opcode)
+
+            3'b000: begin
+                // ADD
+                temp   = A + B;
+                result = temp[3:0];
+                carry  = temp[4];
+            end
+
+            3'b001: begin
+                // SUB
+                result = A - B;
+                carry  = (A < B);
+            end
+
+            3'b010: begin
+                // AND
+                result = A & B;
+            end
+
+            3'b011: begin
+                // OR
+                result = A | B;
+            end
+
+            3'b100: begin
+                // XOR
+                result = A ^ B;
+            end
+
+            3'b101: begin
+                // NOT A
+                result = ~A;
+            end
+
+            3'b110: begin
+                // Increment A
+                temp   = A + 1;
+                result = temp[3:0];
+                carry  = temp[4];
+            end
+
+            3'b111: begin
+                // Decrement A
+                result = A - 1;
+                carry  = (A == 4'b0000);
+            end
+
+            default: begin
+                result = 4'b0000;
+                carry  = 1'b0;
+            end
+
+        endcase
+    end
+
+    // ZERO flag
+    assign zero = (result == 4'b0000);
+
+endmodule

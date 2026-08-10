@@ -1,0 +1,87 @@
+`timescale 1ns/1ps
+
+module alu_4bit_tb;
+
+    reg  [3:0] A;
+    reg  [3:0] B;
+    reg  [2:0] opcode;
+
+    wire [3:0] result;
+    wire       carry;
+    wire       zero;
+
+    // Instantiate ALU
+    alu_4bit DUT (
+        .A(A),
+        .B(B),
+        .opcode(opcode),
+        .result(result),
+        .carry(carry),
+        .zero(zero)
+    );
+
+    // Task for displaying results
+    task test_operation;
+        input [3:0] test_A;
+        input [3:0] test_B;
+        input [2:0] test_opcode;
+
+        begin
+            A = test_A;
+            B = test_B;
+            opcode = test_opcode;
+
+            #10;
+
+            $display(
+                "Time=%0t | A=%b | B=%b | Opcode=%b | Result=%b | Carry=%b | Zero=%b",
+                $time, A, B, opcode, result, carry, zero
+            );
+        end
+    endtask
+
+    initial begin
+
+        // Create waveform file
+        $dumpfile("simulation/waveform.vcd");
+        $dumpvars(0, alu_4bit_tb);
+
+        $display("==============================================");
+        $display("          4-BIT ALU SIMULATION");
+        $display("==============================================");
+
+        // ADD
+        test_operation(4'b0011, 4'b0010, 3'b000);
+
+        // SUB
+        test_operation(4'b0101, 4'b0011, 3'b001);
+
+        // AND
+        test_operation(4'b1100, 4'b1010, 3'b010);
+
+        // OR
+        test_operation(4'b1100, 4'b1010, 3'b011);
+
+        // XOR
+        test_operation(4'b1100, 4'b1010, 3'b100);
+
+        // NOT
+        test_operation(4'b1010, 4'b0000, 3'b101);
+
+        // Increment
+        test_operation(4'b0111, 4'b0000, 3'b110);
+
+        // Decrement
+        test_operation(4'b0111, 4'b0000, 3'b111);
+
+        // Test zero result
+        test_operation(4'b0000, 4'b0000, 3'b000);
+
+        $display("==============================================");
+        $display("          SIMULATION COMPLETED");
+        $display("==============================================");
+
+        $finish;
+    end
+
+endmodule
